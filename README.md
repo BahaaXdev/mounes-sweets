@@ -8,51 +8,21 @@
 ```bash
 npm install
 npm run dev
-```
-
-افتح [http://localhost:3000](http://localhost:3000).
-
-للوصول من الهاتف على نفس شبكة الواي فاي:
-
-```bash
-npm run dev -- -H 0.0.0.0 -p 3000
-```
-
-ثم افتح `http://<IP-اللابتوب>:3000` من الجوال.
-
-## البناء والتشغيل للإنتاج
 
 ```bash
 npm run build
 npm start
 ```
 
-للسماح بالوصول من الشبكة المحلية:
-
-```bash
-npm start -- -H 0.0.0.0 -p 3100
-```
-
-## لوحة الإدارة
 
 - الرابط: `/admin` (مثال: `http://localhost:3000/admin`)
 - كلمة المرور الافتراضية للتجربة: `mounes2026`
-- **مهم:** قبل النشر عيّن كلمة مرور قوية في `.env.local`:
 
 ```bash
 cp .env.example .env.local
 ```
+:
 
-```env
-ADMIN_PASSWORD=كلمة-مرور-قوية
-SESSION_SECRET=سلسلة-عشوائية-طويلة
-```
-
-أو استخدم hash بدل النص الصريح:
-
-```bash
-npm run admin:hash "كلمة-المرور"
-# انسخ الناتج إلى ADMIN_PASSWORD_HASH في .env.local
 ```
 
 ### ماذا توفر اللوحة؟
