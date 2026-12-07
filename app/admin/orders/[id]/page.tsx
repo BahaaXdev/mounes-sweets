@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { isAdmin } from "@/app/lib/admin-auth";
 import {
   ORDER_STATUSES,
@@ -46,6 +47,8 @@ export default async function OrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
+
   if (!(await isAdmin())) {
     return <LoginGate />;
   }
@@ -190,6 +193,7 @@ export default async function OrderDetailPage({
                 <input type="hidden" name="id" value={order.id} />
                 <select
                   name="status"
+                  key={order.status}
                   defaultValue={order.status}
                   className="m-admin-select"
                   aria-label="حالة الطلب"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isAdmin, usingDemoPassword } from "@/app/lib/admin-auth";
+import { connection } from "next/server";
+import { isAdmin } from "@/app/lib/admin-auth";
 import {
   ORDER_STATUSES,
   STATUS_LABELS,
@@ -53,6 +54,8 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
+
   if (!(await isAdmin())) {
     return <LoginGate />;
   }
@@ -91,17 +94,6 @@ export default async function AdminPage({
             فتح المنيو
           </Link>
         </div>
-
-        {usingDemoPassword() ? (
-          <div className="m-admin-warning" role="note">
-            <span aria-hidden="true">⚠️</span>
-            <div>
-              <strong>كلمة المرور الافتراضية مستخدمة.</strong> عيّن{" "}
-              <code>ADMIN_PASSWORD</code> أو <code>ADMIN_PASSWORD_HASH</code> في
-              ملف البيئة قبل نشر الموقع.
-            </div>
-          </div>
-        ) : null}
 
         <section className="m-admin-stats" aria-label="ملخص الطلبات">
           <div className="m-admin-stat">
@@ -296,6 +288,7 @@ function StatusCell({ order }: { order: Order }) {
         <input type="hidden" name="id" value={order.id} />
         <select
           name="status"
+          key={order.status}
           defaultValue={order.status}
           className="m-admin-select"
           aria-label={`تغيير حالة الطلب ${order.id}`}

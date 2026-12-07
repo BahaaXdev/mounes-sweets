@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import {
   allowAttempt,
   clearFailures,
@@ -63,6 +64,9 @@ export async function updateStatusAction(formData: FormData) {
   }
 
   setOrderStatus(id, status);
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders/[id]", "page");
 }
 
 export async function deleteOrderAction(formData: FormData) {
@@ -72,6 +76,9 @@ export async function deleteOrderAction(formData: FormData) {
   if (!id) return;
 
   deleteOrder(id);
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders/[id]", "page");
 
   const back = String(formData.get("back") ?? "");
   if (back === "detail") {

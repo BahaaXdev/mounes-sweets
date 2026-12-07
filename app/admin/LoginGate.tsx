@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { usingDemoPassword } from "@/app/lib/admin-auth";
 import LoginForm from "./login/LoginForm";
 
 /**
@@ -19,23 +18,6 @@ export default function LoginGate() {
         <p>أدخل كلمة المرور للوصول إلى طلبات حلويات مؤنس.</p>
 
         <LoginForm />
-
-        {usingDemoPassword() ? (
-          <p
-            className="m-admin-login__error"
-            style={{
-              marginTop: "1rem",
-              marginBottom: 0,
-              borderColor: "rgba(216, 168, 78, 0.35)",
-              background: "rgba(216, 168, 78, 0.09)",
-              color: "#ffe6b0",
-            }}
-          >
-            كلمة المرور الافتراضية للتجربة: <strong>mounes2026</strong>
-            <br />
-            عيّن <code>ADMIN_PASSWORD</code> قبل النشر.
-          </p>
-        ) : null}
 
         <Link href="/" className="m-admin-login__back">
           ← العودة إلى الموقع
