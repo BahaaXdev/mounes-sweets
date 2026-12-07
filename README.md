@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# حلويات مؤنس — Next.js
 
-## Getting Started
+نسخة حديثة من موقع حلويات مؤنس: واجهة عربية RTL بهوية داكنة/ذهبية، منيو كامل، سلة تسوق،
+إتمام طلب، ولوحة إدارة حقيقية للطلبات.
 
-First, run the development server:
+## التشغيل المحلي
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+للوصول من الهاتف على نفس شبكة الواي فاي:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev -- -H 0.0.0.0 -p 3000
+```
 
-## Learn More
+ثم افتح `http://<IP-اللابتوب>:3000` من الجوال.
 
-To learn more about Next.js, take a look at the following resources:
+## البناء والتشغيل للإنتاج
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+npm start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+للسماح بالوصول من الشبكة المحلية:
 
-## Deploy on Vercel
+```bash
+npm start -- -H 0.0.0.0 -p 3100
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## لوحة الإدارة
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- الرابط: `/admin` (مثال: `http://localhost:3000/admin`)
+- كلمة المرور الافتراضية للتجربة: `mounes2026`
+- **مهم:** قبل النشر عيّن كلمة مرور قوية في `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+```env
+ADMIN_PASSWORD=كلمة-مرور-قوية
+SESSION_SECRET=سلسلة-عشوائية-طويلة
+```
+
+أو استخدم hash بدل النص الصريح:
+
+```bash
+npm run admin:hash "كلمة-المرور"
+# انسخ الناتج إلى ADMIN_PASSWORD_HASH في .env.local
+```
+
+### ماذا توفر اللوحة؟
+
+- إحصائيات فورية: إجمالي الطلبات، الطلبات الجديدة، إيرادات اليوم، الإجمالي.
+- تصفية الطلبات حسب الحالة (جديد، مؤكد، قيد التحضير، قيد التوصيل، مكتمل، ملغى).
+- بحث برقم الطلب أو اسم الزبون أو رقم الهاتف.
+- تفاصيل كل طلب: المنتجات، الكميات، طريقة الدفع، العنوان، الملاحظات.
+- اتصال مباشر أو واتساب مع الزبون.
+- تحديث حالة الطلب وحذفه.
+- تحديث تلقائي كل 15 ثانية.
+
+### أين تُحفظ الطلبات؟
+
+تُحفظ في قاعدة بيانات SQLite محلية داخل مجلد `data/` (غير مرفوع إلى Git):
+
+```
+data/mounes.db
+```
+
+هذا مناسب لأي استضافة Node.js تملك قرصاً دائماً (VPS، Docker، استضافة مشتركة تدعم Node).
+على منصات serverless (مثل Vercel) نظام الملفات مؤقت — استخدم قاعدة بيانات خارجية مثل
+Postgres/Supabase قبل النشر هناك.
+
+## المسارات
+
+| المسار | الوصف |
+| --- | --- |
+| `/` | الصفحة الرئيسية |
+| `/menu` | المنيو الكامل |
+| `/menu/[category]` | تصنيفات المنيو |
+| `/product/[slug]` | تفاصيل المنتج |
+| `/cart` | السلة |
+| `/checkout` | إتمام الطلب |
+| `/about` | من نحن |
+| `/contact` | اتصل بنا |
+| `/admin` | لوحة إدارة الطلبات |
+| `/admin/login` | تسجيل دخول الإدارة |
+
+## البنية التقنية
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- CSS مخصص (هوية داكنة/ذهبية) بدون مكتبات UI
+- حماية الإدارة بجلسة موقّعة HMAC + كوكي HttpOnly
+- تسعير الطلب يُحسب على الخادم من كتالوج المنتجات (لا يمكن التلاعب بالسعر من المتصفح)
+- قاعدة SQLite عبر `node:sqlite` المدمجة في Node (بدون حزم إضافية)

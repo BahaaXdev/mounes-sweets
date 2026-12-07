@@ -19,23 +19,68 @@ export default function CheckoutPage() {
 
   const [payment, setPayment] = useState("cash");
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
 
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const name = String(data.get("customer_name") || "").trim();
+    const phone = String(data.get("customer_phone") || "").trim();
+    const address = String(data.get("customer_address") || "").trim();
+    const notes = String(data.get("notes") || "").trim();
 
-    const order: PlacedOrder = {
-      number: `MS-${String(Date.now()).slice(-5)}`,
-      name,
-      count,
-      total,
-    };
+    if (lines.length === 0) {
+      setError("سلتك فارغة، أضف منتجاً قبل تأكيد الطلب.");
+      return;
+    }
 
-    clear();
-    setPlaced(order);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: { name, phone, address, notes },
+          paymentMethod: payment,
+          items: lines.map((line) => ({
+            id: line.id,
+            quantity: line.quantity,
+          })),
+        }),
+      });
+
+      const result = (await response.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            error?: string;
+            order?: { id: string; total: number; itemsCount: number };
+          }
+        | null;
+
+      if (!response.ok || !result?.ok || !result.order) {
+        setError(result?.error || "تعذر تسجيل الطلب. حاول مرة أخرى.");
+        setSubmitting(false);
+        return;
+      }
+
+      clear();
+      setPlaced({
+        number: result.order.id,
+        name,
+        count: result.order.itemsCount,
+        total: result.order.total,
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setError("تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مجدداً.");
+      setSubmitting(false);
+    }
   };
 
   if (placed) {
@@ -62,7 +107,7 @@ export default function CheckoutPage() {
             <h2>تم استلام طلبك</h2>
 
             <p>
-              شكراً {placed.name || "لك"}! تم تسجيل طلبك التجريبي بنجاح.
+              شكراً {placed.name || "لك"}! تم تسجيل طلبك بنجاح.
               سيتواصل معك فريق حلويات مؤنس لتأكيد التفاصيل ووقت التوصيل.
             </p>
 
@@ -287,31 +332,42 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {error ? (
+                <p className="m-form-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+
               <button
                 type="submit"
                 className="m-btn m-btn--gold m-form-submit"
+                disabled={submitting}
               >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  style={{ marginInlineEnd: ".5rem" }}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                تأكيد الطلب
+                {submitting ? (
+                  <span className="m-form-spinner" aria-hidden="true" />
+                ) : (
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    style={{ marginInlineEnd: ".5rem" }}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                )}
+                {submitting ? "جارٍ تسجيل الطلب..." : "تأكيد الطلب"}
               </button>
 
               <p className="m-form-note" style={{ textAlign: "center" }}>
-                هذا طلب تجريبي ضمن نسخة العرض — لن يتم إرسال بيانات حقيقية.
+                سيتم التواصل معك هاتفياً لتأكيد الطلب ووقت التوصيل.
               </p>
             </form>
           </div>
